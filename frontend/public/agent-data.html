@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaveri AI - Knowledge Base</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10B981',
+                        'primary-dark': '#059669',
+                        sidebar: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <div class="flex min-h-screen">
+        <div id="sidebar-container" class="w-64 flex-shrink-0"></div>
+
+        <div class="flex-1 flex flex-col">
+            <div id="topbar-container"></div>
+
+            <main id="main-content" class="flex-1 p-6 lg:p-8 overflow-auto">
+                <!-- Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900" data-i18n="knowledge.title">Knowledge Base</h1>
+                        <p class="text-gray-500 mt-1">Add data to train your AI agent</p>
+                    </div>
+                    <!-- Agent Selector -->
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm text-gray-600 font-medium">Agent:</label>
+                        <select id="agent-selector"
+                            class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition appearance-none bg-white min-w-[200px]">
+                            <option value="">Select an agent...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Data Source Tabs -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-8">
+                    <!-- Tab Headers -->
+                    <div class="border-b border-gray-100 overflow-x-auto">
+                        <div class="flex min-w-max">
+                            <button onclick="switchTab('website')" class="data-tab px-6 py-4 text-sm font-medium border-b-2 transition flex items-center gap-2 border-primary text-primary" data-tab="website">
+                                <i data-lucide="globe" class="w-4 h-4"></i>
+                                <span data-i18n="knowledge.website">Website Scraping</span>
+                            </button>
+                            <button onclick="switchTab('facebook')" class="data-tab px-6 py-4 text-sm font-medium border-b-2 transition flex items-center gap-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="facebook">
+                                <i data-lucide="facebook" class="w-4 h-4"></i>
+                                <span data-i18n="knowledge.facebook">Facebook Page</span>
+                            </button>
+                            <button onclick="switchTab('instagram')" class="data-tab px-6 py-4 text-sm font-medium border-b-2 transition flex items-center gap-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="instagram">
+                                <i data-lucide="instagram" class="w-4 h-4"></i>
+                                <span data-i18n="knowledge.instagram">Instagram</span>
+                            </button>
+                            <button onclick="switchTab('file')" class="data-tab px-6 py-4 text-sm font-medium border-b-2 transition flex items-center gap-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="file">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                <span data-i18n="knowledge.file_upload">File Upload</span>
+                            </button>
+                            <button onclick="switchTab('manual')" class="data-tab px-6 py-4 text-sm font-medium border-b-2 transition flex items-center gap-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="manual">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                                <span data-i18n="knowledge.manual">Manual Entry</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Website Scraping -->
+                    <div id="tab-website" class="tab-content p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Single Page Scrape -->
+                            <div class="border border-gray-200 rounded-lg p-5">
+                                <h3 class="font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                                    <i data-lucide="file-text" class="w-5 h-5 text-primary"></i>
+                                    Scrape Single Page
+                                </h3>
+                                <p class="text-sm text-gray-500 mb-4">Extract content from a single URL</p>
+                                <div class="space-y-3">
+                                    <input type="url" id="scrape-url" placeholder="https://example.com/menu"
+                                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm">
+                                    <button onclick="scrapeSinglePage()" class="w-full bg-primary hover:bg-primary-dark text-white font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2 text-sm">
+                                        <i data-lucide="download" class="w-4 h-4"></i>
+                                        <span data-i18n="knowledge.scrape_page">Scrape This Page</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Full Site Crawl -->
+                            <div class="border border-gray-200 rounded-lg p-5">
+                                <h3 class="font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                                    <i data-lucide="globe" class="w-5 h-5 text-blue-600"></i>
+                                    Full Site Crawl
+                                </h3>
+                                <p class="text-sm text-gray-500 mb-4">Crawl and extract from an entire website</p>
+                                <div class="space-y-3">
+                                    <input type="url" id="crawl-url" placeholder="https://example.com"
+                                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm">
+                                    <div class="flex items-center gap-2">
+                                        <label class="text-sm text-gray-600">Max Pages:</label>
+                                        <input type="number" id="crawl-max-pages" value="20" min="1" max="100"
+                                            class="w-20 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                                    </div>
+                                    <button onclick="crawlFullSite()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2 text-sm">
+                                        <i data-lucide="search" class="w-4 h-4"></i>
+                                        <span data-i18n="knowledge.crawl_site">Start Crawl</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Facebook -->
+                    <div id="tab-facebook" class="tab-content hidden p-6">
+                        <div class="max-w-lg">
+                            <h3 class="font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                                <i data-lucide="facebook" class="w-5 h-5 text-blue-600"></i>
+                                Import from Facebook Page
+                            </h3>
+                            <p class="text-sm text-gray-500 mb-4">Import posts, info, and reviews from your Facebook business page</p>
+                            <div class="space-y-3">
+                                <input type="url" id="fb-url" placeholder="https://www.facebook.com/yourbusiness"
+                                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm">
+                                <button onclick="importFacebook()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2.5 rounded-lg transition flex items-center gap-2 text-sm">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    Import Facebook Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Instagram -->
+                    <div id="tab-instagram" class="tab-content hidden p-6">
+                        <div class="max-w-lg">
+                            <h3 class="font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                                <i data-lucide="instagram" class="w-5 h-5 text-pink-600"></i>
+                                Import from Instagram
+                            </h3>
+                            <p class="text-sm text-gray-500 mb-4">Import posts and captions from your Instagram business profile</p>
+                            <div class="space-y-3">
+                                <input type="text" id="ig-handle" placeholder="@yourbusiness"
+                                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm">
+                                <button onclick="importInstagram()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium px-6 py-2.5 rounded-lg transition flex items-center gap-2 text-sm">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    Import Instagram Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: File Upload -->
+                    <div id="tab-file" class="tab-content hidden p-6">
+                        <div class="max-w-lg">
+                            <h3 class="font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                                <i data-lucide="upload" class="w-5 h-5 text-primary"></i>
+                                Upload Files
+                            </h3>
+                            <p class="text-sm text-gray-500 mb-4">Upload PDF, DOCX, TXT, or CSV files to train your agent</p>
+
+                            <!-- Drag & Drop Zone -->
+                            <div id="drop-zone"
+                                class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-primary hover:bg-emerald-50/50 transition cursor-pointer"
+                                onclick="document.getElementById('file-input').click()"
+                                ondragover="event.preventDefault(); this.classList.add('border-primary','bg-emerald-50/50')"
+                                ondragleave="this.classList.remove('border-primary','bg-emerald-50/50')"
+                                ondrop="handleFileDrop(event)">
+                                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <i data-lucide="cloud-upload" class="w-6 h-6 text-gray-400"></i>
+                                </div>
+                                <p class="text-sm text-gray-600 font-medium mb-1">Drag & drop files here</p>
+                                <p class="text-xs text-gray-400">or click to browse</p>
+                                <p class="text-xs text-gray-400 mt-2">Supported: PDF, DOCX, TXT, CSV (max 10MB)</p>
+                                <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.csv" class="hidden" onchange="handleFileSelect(this.files)">
+                            </div>
+
+                            <!-- Uploaded Files List -->
+                            <div id="upload-list" class="mt-4 space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Manual Entry -->
+                    <div id="tab-manual" class="tab-content hidden p-6">
+                        <div class="max-w-lg">
+                            <h3 class="font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                                <i data-lucide="pencil" class="w-5 h-5 text-primary"></i>
+                                Manual Knowledge Entry
+                            </h3>
+                            <p class="text-sm text-gray-500 mb-4">Add custom Q&A pairs or text content</p>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title / Question</label>
+                                    <input type="text" id="manual-title" placeholder="e.g. What are your opening hours?"
+                                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Content / Answer</label>
+                                    <textarea id="manual-content" rows="5" placeholder="We are open Monday to Saturday, 9 AM to 10 PM..."
+                                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition text-sm resize-none"></textarea>
+                                </div>
+                                <button onclick="addManualEntry()" class="bg-primary hover:bg-primary-dark text-white font-medium px-6 py-2.5 rounded-lg transition flex items-center gap-2 text-sm">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    Add Entry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Knowledge Items Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-900">Knowledge Items</h2>
+                        <span id="knowledge-count" class="text-sm text-gray-500">0 items</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th class="px-6 py-3">Title</th>
+                                    <th class="px-6 py-3">Source</th>
+                                    <th class="px-6 py-3">Type</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3">Added</th>
+                                    <th class="px-6 py-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="knowledge-table-body" class="divide-y divide-gray-50">
+                                <tr>
+                                    <td colspan="6" class="px-6 py-12 text-center text-gray-400">
+                                        <i data-lucide="database" class="w-8 h-8 mx-auto mb-2"></i>
+                                        <p data-i18n="common.no_data">No data available</p>
+                                        <p class="text-xs mt-1">Add knowledge using the tabs above</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/core/toast.js"></script>
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/auth.js"></script>
+    <script src="/assets/js/core/i18n.js"></script>
+    <script src="/assets/js/core/router.js"></script>
+
+    <script src="/assets/js/pages/agent-data.js"></script>
+</body>
+</html>

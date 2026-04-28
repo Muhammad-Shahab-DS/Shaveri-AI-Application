@@ -1,0 +1,98 @@
+<!-- Sidebar Component -->
+<aside id="sidebar" class="sidebar">
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar-inner">
+        <!-- Logo / Brand -->
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="10" fill="url(#sidebarLogoGrad)"/>
+                    <path d="M22.5 8L13 22h6.5L18 32l10-14h-6.5L22.5 8z" fill="white" stroke="white" stroke-width="0.5" stroke-linejoin="round"/>
+                    <circle cx="12.5" cy="14" r="2.5" fill="white" opacity="0.85"/>
+                    <defs><linearGradient id="sidebarLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+                </svg>
+                <span class="sidebar-brand-text">Shaveri <span style="background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 5px; font-size: 14px; margin-left: 2px;">AI</span></span>
+            </div>
+            <button class="sidebar-close-btn" onclick="toggleSidebar()" aria-label="Close sidebar">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="sidebar-nav">
+            <a href="/dashboard.html" class="sidebar-link" data-page="dashboard">
+                <i data-lucide="layout-dashboard" class="sidebar-icon"></i>
+                <span data-i18n="nav.dashboard">Dashboard</span>
+            </a>
+            <a href="/agents.html" class="sidebar-link" data-page="agents">
+                <i data-lucide="bot" class="sidebar-icon"></i>
+                <span data-i18n="nav.agents">My Agents</span>
+            </a>
+            <a href="/agent-data.html" class="sidebar-link" data-page="agent-data">
+                <i data-lucide="database" class="sidebar-icon"></i>
+                <span data-i18n="nav.knowledge">Knowledge Base</span>
+            </a>
+            <a href="/integrations.html" class="sidebar-link" data-page="integrations">
+                <i data-lucide="plug" class="sidebar-icon"></i>
+                <span data-i18n="nav.integrations">Integrations</span>
+            </a>
+            <a href="/conversations.html" class="sidebar-link" data-page="conversations">
+                <i data-lucide="message-square" class="sidebar-icon"></i>
+                <span data-i18n="nav.conversations">Conversations</span>
+            </a>
+            <a href="/analytics.html" class="sidebar-link" data-page="analytics">
+                <i data-lucide="bar-chart-3" class="sidebar-icon"></i>
+                <span data-i18n="nav.analytics">Analytics</span>
+            </a>
+            <a href="/billing.html" class="sidebar-link" data-page="billing">
+                <i data-lucide="credit-card" class="sidebar-icon"></i>
+                <span data-i18n="nav.billing">Billing & Credits</span>
+            </a>
+            <a href="/settings.html" class="sidebar-link" data-page="settings">
+                <i data-lucide="settings" class="sidebar-icon"></i>
+                <span data-i18n="nav.settings">Settings</span>
+            </a>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            <button class="sidebar-link" onclick="logout()">
+                <i data-lucide="log-out" class="sidebar-icon"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+</aside>
+
+<script>
+(function () {
+    // Highlight active sidebar link
+    const currentPath = window.location.pathname;
+    document.querySelectorAll('.sidebar-link[data-page]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (href && currentPath.includes(href.replace('.html', ''))) {
+            link.classList.add('active');
+        }
+    });
+
+    // Initialize Lucide icons inside sidebar
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    // Apply i18n translations if available
+    if (typeof i18n !== 'undefined' && i18n.strings) {
+        i18n.applyTranslations();
+    }
+})();
+
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('sidebar-open');
+        document.body.classList.toggle('sidebar-mobile-open');
+    }
+}
+</script>

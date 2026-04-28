@@ -1,0 +1,13 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="40" height="40" rx="10" fill="url(#logoGrad)"/>
+  <!-- Lightning bolt -->
+  <path d="M22.5 8L13 22h6.5L18 32l10-14h-6.5L22.5 8z" fill="white" stroke="white" stroke-width="0.5" stroke-linejoin="round"/>
+  <!-- Dot accent -->
+  <circle cx="12.5" cy="14" r="2.5" fill="white" opacity="0.85"/>
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+</svg>

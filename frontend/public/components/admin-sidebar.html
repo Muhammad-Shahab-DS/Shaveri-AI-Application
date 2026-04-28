@@ -1,0 +1,82 @@
+<nav class="flex flex-col h-full">
+    <!-- Brand -->
+    <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+                <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.12)"/>
+                <path d="M22.5 8L13 22h6.5L18 32l10-14h-6.5L22.5 8z" fill="white" stroke="white" stroke-width="0.5" stroke-linejoin="round"/>
+                <circle cx="12.5" cy="14" r="2.5" fill="white" opacity="0.85"/>
+            </svg>
+            <div>
+                <h1 class="text-lg font-bold text-white tracking-wide">Shaveri <span style="background: rgba(255,255,255,0.15); padding: 1px 7px; border-radius: 4px; font-size: 13px;">AI</span></h1>
+                <span class="text-xs text-blue-200/70 uppercase tracking-widest">Super Admin</span>
+            </div>
+        </div>
+        <button class="md:hidden p-1.5 text-blue-200 hover:text-white" onclick="toggleAdminSidebar()" aria-label="Close sidebar">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <a href="/admin/admin-dashboard.html" id="nav-dashboard"
+           class="admin-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 transition-colors">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            Dashboard
+        </a>
+        <a href="/admin/admin-tenants.html" id="nav-tenants"
+           class="admin-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 transition-colors">
+            <i data-lucide="building-2" class="w-5 h-5"></i>
+            Tenants
+        </a>
+        <a href="/admin/admin-billing.html" id="nav-billing"
+           class="admin-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 transition-colors">
+            <i data-lucide="credit-card" class="w-5 h-5"></i>
+            Billing &amp; Revenue
+        </a>
+        <a href="/admin/admin-settings.html" id="nav-settings"
+           class="admin-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-blue-100 hover:bg-white/10 transition-colors">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            Settings
+        </a>
+    </div>
+
+    <!-- Bottom section -->
+    <div class="px-3 py-4 border-t border-white/10 space-y-1">
+        <div class="flex items-center gap-3 px-3 py-2.5 text-sm text-blue-200/70">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <span id="sidebar-admin-name">Admin</span>
+        </div>
+        <button onclick="logout()"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-300 hover:bg-red-500/10 transition-colors w-full text-left">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+            Logout
+        </button>
+    </div>
+</nav>
+
+<script>
+(function() {
+    // Highlight active admin nav link
+    const currentPath = window.location.pathname;
+    document.querySelectorAll('.admin-nav-link').forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+            link.classList.add('bg-white/15', 'text-white');
+        }
+    });
+
+    // Set admin name
+    const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+    if (user) {
+        const nameEl = document.getElementById('sidebar-admin-name');
+        if (nameEl) nameEl.textContent = user.business_name || user.email || 'Admin';
+    }
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+})();
+
+function toggleAdminSidebar() {
+    const container = document.getElementById('admin-sidebar-container');
+    if (container) container.classList.toggle('admin-sidebar-open');
+}
+</script>

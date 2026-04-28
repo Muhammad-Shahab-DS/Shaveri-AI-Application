@@ -1,0 +1,162 @@
+<!-- Topbar Component -->
+<header class="topbar">
+    <!-- Mobile menu toggle -->
+    <button class="topbar-menu-btn" onclick="toggleSidebar()" aria-label="Open menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+
+    <!-- Business Name -->
+    <div class="topbar-title">
+        <h1 id="topbar-business-name" class="topbar-business-name">My Business</h1>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="topbar-actions">
+        <!-- Credits Badge -->
+        <div class="topbar-credits-badge" title="Credits Balance">
+            <i data-lucide="coins" class="w-4 h-4"></i>
+            <span id="topbar-credits">0</span>
+            <span class="topbar-credits-label">credits</span>
+        </div>
+
+        <!-- Language Toggle -->
+        <button id="lang-toggle-btn" class="topbar-btn" onclick="toggleLanguage()" title="Toggle Language">
+            <span id="lang-toggle-text">EN</span>
+        </button>
+
+        <!-- Notifications -->
+        <div class="topbar-notification-wrapper">
+            <button class="topbar-btn topbar-notification-btn" onclick="toggleNotifications()" aria-label="Notifications">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span id="notification-badge" class="topbar-notification-badge hidden">0</span>
+            </button>
+            <!-- Notification Dropdown -->
+            <div id="notification-dropdown" class="topbar-dropdown hidden">
+                <div class="topbar-dropdown-header">
+                    <span>Notifications</span>
+                    <button onclick="markAllRead()" class="topbar-dropdown-action">Mark all read</button>
+                </div>
+                <div id="notification-list" class="topbar-dropdown-body">
+                    <p class="topbar-dropdown-empty">No new notifications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Dropdown -->
+        <div class="topbar-profile-wrapper">
+            <button class="topbar-profile-btn" onclick="toggleProfileMenu()" aria-label="Profile menu">
+                <div class="topbar-avatar" id="topbar-avatar">U</div>
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </button>
+            <!-- Profile Menu -->
+            <div id="profile-dropdown" class="topbar-dropdown hidden">
+                <div class="topbar-dropdown-header">
+                    <span id="profile-dropdown-name">User</span>
+                    <span id="profile-dropdown-email" class="topbar-dropdown-sub"></span>
+                </div>
+                <div class="topbar-dropdown-body">
+                    <a href="/settings.html" class="topbar-dropdown-item">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <span data-i18n="settings.profile">Profile</span>
+                    </a>
+                    <a href="/billing.html" class="topbar-dropdown-item">
+                        <i data-lucide="credit-card" class="w-4 h-4"></i>
+                        <span data-i18n="nav.billing">Billing</span>
+                    </a>
+                    <hr class="topbar-dropdown-divider">
+                    <button class="topbar-dropdown-item text-red-400" onclick="logout()">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<script>
+(function () {
+    // Populate user info
+    const user = getCurrentUser();
+    if (user) {
+        const nameEl = document.getElementById('topbar-business-name');
+        if (nameEl) nameEl.textContent = user.business_name || 'My Business';
+
+        const creditsEl = document.getElementById('topbar-credits');
+        if (creditsEl) creditsEl.textContent = user.credits?.balance ?? 0;
+
+        const avatarEl = document.getElementById('topbar-avatar');
+        if (avatarEl && user.business_name) {
+            avatarEl.textContent = user.business_name.charAt(0).toUpperCase();
+        }
+
+        const profileName = document.getElementById('profile-dropdown-name');
+        if (profileName) profileName.textContent = user.business_name || 'User';
+
+        const profileEmail = document.getElementById('profile-dropdown-email');
+        if (profileEmail) profileEmail.textContent = user.email || '';
+    }
+
+    // Set language toggle text
+    const langText = document.getElementById('lang-toggle-text');
+    if (langText) {
+        langText.textContent = (localStorage.getItem('lang') || 'en').toUpperCase();
+    }
+
+    // Initialize Lucide icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    // Apply i18n
+    if (typeof i18n !== 'undefined' && i18n.strings) {
+        i18n.applyTranslations();
+    }
+
+    // Close dropdowns on outside click
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.topbar-profile-wrapper')) {
+            const dd = document.getElementById('profile-dropdown');
+            if (dd) dd.classList.add('hidden');
+        }
+        if (!e.target.closest('.topbar-notification-wrapper')) {
+            const nd = document.getElementById('notification-dropdown');
+            if (nd) nd.classList.add('hidden');
+        }
+    });
+})();
+
+function toggleLanguage() {
+    if (typeof i18n !== 'undefined') {
+        i18n.toggle().then(() => {
+            const langText = document.getElementById('lang-toggle-text');
+            if (langText) langText.textContent = i18n.currentLang.toUpperCase();
+        });
+    }
+}
+
+function toggleNotifications() {
+    const dd = document.getElementById('notification-dropdown');
+    if (dd) dd.classList.toggle('hidden');
+    // Close profile if open
+    const pd = document.getElementById('profile-dropdown');
+    if (pd) pd.classList.add('hidden');
+}
+
+function toggleProfileMenu() {
+    const dd = document.getElementById('profile-dropdown');
+    if (dd) dd.classList.toggle('hidden');
+    // Close notifications if open
+    const nd = document.getElementById('notification-dropdown');
+    if (nd) nd.classList.add('hidden');
+}
+
+function markAllRead() {
+    const badge = document.getElementById('notification-badge');
+    if (badge) {
+        badge.textContent = '0';
+        badge.classList.add('hidden');
+    }
+    showToast('All notifications marked as read', 'success');
+}
+</script>

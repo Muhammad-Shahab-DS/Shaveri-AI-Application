@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaveri AI Widget Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="max-w-4xl mx-auto py-16 px-6">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">Shaveri AI Chat Widget</h1>
+            <p class="text-lg text-gray-600">See how the embeddable chat widget looks on your website</p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Embed Code</h2>
+            <p class="text-gray-600 mb-4">Add this code to your website before the closing <code class="bg-gray-100 px-2 py-1 rounded">&lt;/body&gt;</code> tag:</p>
+            <div class="bg-gray-900 text-green-400 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+                <pre>&lt;script&gt;
+  window.ShaveriConfig = {
+    widgetId: "YOUR_WIDGET_ID",
+    agentId: "YOUR_AGENT_ID"
+  };
+&lt;/script&gt;
+&lt;script src="https://shaveri.ai/widget/shaveri-widget.js" async&gt;&lt;/script&gt;</pre>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-xl font-semibold mb-4">Demo Content</h2>
+            <p class="text-gray-600 mb-4">This is a sample page demonstrating the widget. Click the chat bubble in the bottom-right corner to interact.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                <div class="border rounded-lg p-6">
+                    <h3 class="font-semibold mb-2">Feature 1</h3>
+                    <p class="text-gray-500">AI-powered customer support that works 24/7 on your website.</p>
+                </div>
+                <div class="border rounded-lg p-6">
+                    <h3 class="font-semibold mb-2">Feature 2</h3>
+                    <p class="text-gray-500">Supports Urdu, Roman Urdu, and English automatically.</p>
+                </div>
+                <div class="border rounded-lg p-6">
+                    <h3 class="font-semibold mb-2">Feature 3</h3>
+                    <p class="text-gray-500">Trains on your business data - menus, prices, hours, policies.</p>
+                </div>
+                <div class="border rounded-lg p-6">
+                    <h3 class="font-semibold mb-2">Feature 4</h3>
+                    <p class="text-gray-500">Zero CSS conflicts with Shadow DOM isolation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shaveri Widget Demo -->
+    <script
+        src="/widget/chat-widget.js"
+        data-widget-id="demo_widget"
+        data-theme-color="#10B981"
+        data-api-base=""
+        async>
+    </script>
+</body>
+</html>

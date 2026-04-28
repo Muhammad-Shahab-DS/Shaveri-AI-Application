@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Management - Shaveri AI Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="bg-gray-50 min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside id="admin-sidebar-container" class="w-64 min-h-screen flex-shrink-0">
+        <!-- Loaded by router.js -->
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-h-screen">
+        <!-- Top Bar -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleAdminSidebar()" class="md:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-600" aria-label="Open menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800">Tenant Management</h2>
+                    <p class="text-sm text-gray-500">Manage all registered businesses</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="AdminPage.exportTenants()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Export
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 p-6 overflow-y-auto">
+            <!-- Search & Filter Bar -->
+            <div class="bg-white rounded-xl border border-gray-200 p-4 mb-6" style="box-shadow: var(--shadow-sm)">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex-1 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="tenant-search" placeholder="Search by business name, owner, or email..."
+                               class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               oninput="AdminPage.filterTenants()">
+                    </div>
+                    <div class="flex gap-3">
+                        <select id="filter-plan" onchange="AdminPage.filterTenants()"
+                                class="text-sm border border-gray-300 rounded-lg px-3 py-2.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">All Plans</option>
+                            <option value="free">Free</option>
+                            <option value="starter">Starter</option>
+                            <option value="professional">Professional</option>
+                            <option value="enterprise">Enterprise</option>
+                        </select>
+                        <select id="filter-status" onchange="AdminPage.filterTenants()"
+                                class="text-sm border border-gray-300 rounded-lg px-3 py-2.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="suspended">Suspended</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tenants Table -->
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden" style="box-shadow: var(--shadow-sm)">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-200 text-left">
+                                <th class="px-6 py-3 font-medium text-gray-500 uppercase tracking-wider text-xs">Business Name</th>
+                                <th class="px-6 py-3 font-medium text-gray-500 uppercase tracking-wider text-xs">Owner</th>
+                                <th class="px-6 py-3 font-medium text-gray-500 uppercase tracking-wider text-xs">Plan</th>
+                                <th class="px-6 py-3 font-medium text-gray-500 uppercase tracking-wider text-xs">Credits</th>
+                                <th class="px-6 py-3 font-medium text-gray-500 uppercase tracking-wider text-xs">Status</th>
+                                <th class="px-6 py-3 font-medium text-gray-500 uppercase tracking-wider text-xs">Joined Date</th>
+                                <th class="px-6 py-3 font-medium text-gray-500 uppercase tracking-wider text-xs">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tenants-table-body" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="7" class="px-6 py-4">
+                                    <div class="skeleton">
+                                        <div class="skeleton-row"></div>
+                                        <div class="skeleton-row"></div>
+                                        <div class="skeleton-row"></div>
+                                        <div class="skeleton-row"></div>
+                                        <div class="skeleton-row"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+                    <p class="text-sm text-gray-500" id="tenants-count">Showing 0 tenants</p>
+                    <div class="flex items-center gap-2">
+                        <button onclick="AdminPage.prevPage()" id="btn-prev-page"
+                                class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Previous
+                        </button>
+                        <span class="text-sm text-gray-600" id="page-indicator">Page 1</span>
+                        <button onclick="AdminPage.nextPage()" id="btn-next-page"
+                                class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tenant Detail Modal -->
+    <div id="tenant-detail-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="AdminPage.closeTenantModal()"></div>
+        <div class="absolute inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-800">Tenant Details</h3>
+                <button onclick="AdminPage.closeTenantModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="flex-1 overflow-y-auto p-6">
+                <div class="space-y-6">
+                    <!-- Business Info -->
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Business Information</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-gray-400">Business Name</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-business-name">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Owner</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-owner-name">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Email</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-email">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Phone</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-phone">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Joined Date</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-joined">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Status</label>
+                                <p class="text-sm font-medium" id="modal-status">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plan & Credits -->
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Plan & Credits</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-gray-400">Current Plan</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-plan">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Credit Balance</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-credits">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Total Conversations</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-conversations">--</p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Credits Used</label>
+                                <p class="text-sm font-medium text-gray-800" id="modal-credits-used">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Add Credits -->
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Add Credits</h4>
+                        <div class="flex gap-3">
+                            <input type="number" id="modal-add-credits-amount" placeholder="Enter amount"
+                                   class="flex-1 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" min="1">
+                            <input type="text" id="modal-add-credits-reason" placeholder="Reason (optional)"
+                                   class="flex-1 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button onclick="AdminPage.addCreditsFromModal()" class="btn-admin-primary px-4 py-2 text-sm font-medium rounded-lg transition-colors">
+                                Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
+                <div class="flex gap-2">
+                    <button onclick="AdminPage.suspendTenant()" id="modal-btn-suspend"
+                            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
+                        <i data-lucide="ban" class="w-4 h-4"></i>
+                        Suspend
+                    </button>
+                    <button onclick="AdminPage.activateTenant()" id="modal-btn-activate"
+                            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100 transition-colors hidden">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        Activate
+                    </button>
+                </div>
+                <button onclick="AdminPage.closeTenantModal()" class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core JS -->
+    <script src="/assets/js/core/toast.js"></script>
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/auth.js"></script>
+    <script src="/assets/js/core/i18n.js"></script>
+    <script src="/assets/js/core/router.js"></script>
+    <!-- Admin Page JS -->
+    <script src="/assets/js/pages/admin.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setTimeout(() => lucide.createIcons(), 500);
+        });
+    </script>
+</body>
+</html>

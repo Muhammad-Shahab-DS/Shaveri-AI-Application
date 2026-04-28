@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Shaveri AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Admin dashboard styles now in main.css -->
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="bg-gray-50 min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside id="admin-sidebar-container" class="w-64 min-h-screen flex-shrink-0">
+        <!-- Loaded by router.js -->
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-h-screen">
+        <!-- Top Bar -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleAdminSidebar()" class="md:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-600" aria-label="Open menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800">Admin Dashboard</h2>
+                    <p class="text-sm text-gray-500">Platform overview and key metrics</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm text-gray-500" id="admin-current-date"></span>
+                <div class="w-9 h-9 rounded-full bg-blue-900 flex items-center justify-center">
+                    <i data-lucide="shield" class="w-5 h-5 text-white"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 p-6 overflow-y-auto">
+            <!-- Stats Cards Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Total Businesses -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6 card-lift animate-fade-in-up stagger-1" style="box-shadow: var(--shadow-sm)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #DBEAFE, #93C5FD)">
+                            <i data-lucide="building-2" class="w-5 h-5 text-blue-700"></i>
+                        </div>
+                        <span class="text-xs font-medium text-green-600 bg-green-50 px-2.5 py-1 rounded-full" id="stat-businesses-change">+12%</span>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900" id="stat-total-businesses">--</p>
+                    <p class="text-sm text-gray-500 mt-1">Total Businesses</p>
+                </div>
+
+                <!-- Monthly Revenue -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6 card-lift animate-fade-in-up stagger-2" style="box-shadow: var(--shadow-sm)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D1FAE5, #6EE7B7)">
+                            <i data-lucide="dollar-sign" class="w-5 h-5 text-emerald-700"></i>
+                        </div>
+                        <span class="text-xs font-medium text-green-600 bg-green-50 px-2.5 py-1 rounded-full" id="stat-revenue-change">+8%</span>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900" id="stat-monthly-revenue">--</p>
+                    <p class="text-sm text-gray-500 mt-1">Monthly Revenue</p>
+                </div>
+
+                <!-- Conversations Today -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6 card-lift animate-fade-in-up stagger-3" style="box-shadow: var(--shadow-sm)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #EDE9FE, #C4B5FD)">
+                            <i data-lucide="message-circle" class="w-5 h-5 text-purple-700"></i>
+                        </div>
+                        <span class="text-xs font-medium text-green-600 bg-green-50 px-2.5 py-1 rounded-full" id="stat-conversations-change">+23%</span>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900" id="stat-conversations-today">--</p>
+                    <p class="text-sm text-gray-500 mt-1">Conversations Today</p>
+                </div>
+
+                <!-- New Registrations -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6 card-lift animate-fade-in-up stagger-4" style="box-shadow: var(--shadow-sm)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #FEF3C7, #FCD34D)">
+                            <i data-lucide="user-plus" class="w-5 h-5 text-amber-700"></i>
+                        </div>
+                        <span class="text-xs font-medium text-green-600 bg-green-50 px-2.5 py-1 rounded-full" id="stat-registrations-change">+5</span>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900" id="stat-new-registrations">--</p>
+                    <p class="text-sm text-gray-500 mt-1">New Registrations</p>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Revenue Chart -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6" style="box-shadow: var(--shadow-sm)">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800">Revenue Overview</h3>
+                            <p class="text-sm text-gray-500">Monthly revenue trend</p>
+                        </div>
+                        <select id="revenue-chart-period" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="6">Last 6 months</option>
+                            <option value="12" selected>Last 12 months</option>
+                            <option value="24">Last 24 months</option>
+                        </select>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="revenue-chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Registrations Chart -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6" style="box-shadow: var(--shadow-sm)">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800">Registrations</h3>
+                            <p class="text-sm text-gray-500">New business sign-ups</p>
+                        </div>
+                        <select id="registrations-chart-period" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="7">Last 7 days</option>
+                            <option value="30" selected>Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="registrations-chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Recent Registrations List -->
+                <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6" style="box-shadow: var(--shadow-sm)">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Recent Registrations</h3>
+                        <a href="/admin/admin-tenants.html" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View all</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-gray-500 border-b border-gray-100">
+                                    <th class="pb-3 font-medium">Business</th>
+                                    <th class="pb-3 font-medium">Owner</th>
+                                    <th class="pb-3 font-medium">Plan</th>
+                                    <th class="pb-3 font-medium">Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-registrations-table">
+                                <tr>
+                                    <td colspan="4" class="py-8 text-center text-gray-400">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6" style="box-shadow: var(--shadow-sm)">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <a href="/admin/admin-tenants.html" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                            <div class="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center">
+                                <i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">Manage Tenants</p>
+                                <p class="text-xs text-gray-400">View & manage businesses</p>
+                            </div>
+                        </a>
+                        <a href="/admin/admin-billing.html" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center">
+                                <i data-lucide="credit-card" class="w-4 h-4 text-emerald-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">Billing Overview</p>
+                                <p class="text-xs text-gray-400">Revenue & payments</p>
+                            </div>
+                        </a>
+                        <a href="/admin/admin-settings.html" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                            <div class="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center">
+                                <i data-lucide="settings" class="w-4 h-4 text-purple-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">System Settings</p>
+                                <p class="text-xs text-gray-400">Plans, credits & config</p>
+                            </div>
+                        </a>
+                        <button onclick="AdminPage.refreshDashboard()" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors w-full text-left">
+                            <div class="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center">
+                                <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">Refresh Data</p>
+                                <p class="text-xs text-gray-400">Reload all statistics</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Core JS -->
+    <script src="/assets/js/core/toast.js"></script>
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/auth.js"></script>
+    <script src="/assets/js/core/i18n.js"></script>
+    <script src="/assets/js/core/router.js"></script>
+    <!-- Admin Page JS -->
+    <script src="/assets/js/pages/admin.js"></script>
+
+    <script>
+        // Set current date
+        document.getElementById('admin-current-date').textContent =
+            new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        // Initialize admin charts
+        let revenueChart, registrationsChart;
+
+        function initAdminCharts() {
+            const chartDefaults = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+
+            revenueChart = new Chart(document.getElementById('revenue-chart-canvas'), {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Revenue (PKR)',
+                        data: [],
+                        backgroundColor: '#10B981',
+                        borderRadius: 6,
+                        barThickness: 24,
+                    }]
+                },
+                options: { ...chartDefaults, scales: { y: { beginAtZero: true, ticks: { callback: v => 'PKR ' + v.toLocaleString() } } } },
+            });
+
+            registrationsChart = new Chart(document.getElementById('registrations-chart-canvas'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Registrations',
+                        data: [],
+                        borderColor: '#F59E0B',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#F59E0B',
+                    }]
+                },
+                options: { ...chartDefaults, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+            });
+        }
+
+        async function loadAdminChartData() {
+            // Load tenants to build registration timeline
+            const tenantsResult = await apiRequest('/admin/tenants?limit=200');
+            if (tenantsResult && tenantsResult.data) {
+                const days = parseInt(document.getElementById('registrations-chart-period')?.value || '30');
+                const now = new Date();
+                const counts = {};
+                for (let i = days - 1; i >= 0; i--) {
+                    const d = new Date(now);
+                    d.setDate(d.getDate() - i);
+                    counts[d.toISOString().split('T')[0]] = 0;
+                }
+                tenantsResult.data.forEach(t => {
+                    if (t.created_at) {
+                        const day = new Date(t.created_at).toISOString().split('T')[0];
+                        if (counts[day] !== undefined) counts[day]++;
+                    }
+                });
+                const labels = Object.keys(counts).map(d => { const dt = new Date(d); return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); });
+                registrationsChart.data.labels = labels;
+                registrationsChart.data.datasets[0].data = Object.values(counts);
+                registrationsChart.update();
+            }
+
+            // Revenue chart - use billing stats for now (monthly totals)
+            const months = parseInt(document.getElementById('revenue-chart-period')?.value || '12');
+            const monthLabels = [];
+            const monthData = [];
+            for (let i = months - 1; i >= 0; i--) {
+                const d = new Date();
+                d.setMonth(d.getMonth() - i);
+                monthLabels.push(d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+                monthData.push(0);
+            }
+            revenueChart.data.labels = monthLabels;
+            revenueChart.data.datasets[0].data = monthData;
+            revenueChart.update();
+        }
+
+        document.getElementById('registrations-chart-period')?.addEventListener('change', loadAdminChartData);
+        document.getElementById('revenue-chart-period')?.addEventListener('change', loadAdminChartData);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initAdminCharts();
+            loadAdminChartData();
+            setTimeout(() => lucide.createIcons(), 500);
+        });
+    </script>
+</body>
+</html>

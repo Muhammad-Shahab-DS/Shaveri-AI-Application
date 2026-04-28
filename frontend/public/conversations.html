@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaveri AI - Conversations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10B981',
+                        'primary-dark': '#059669',
+                        sidebar: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <style>
+        @media (max-width: 1023px) {
+            .conv-split-view.show-viewer .conv-list-panel { display: none; }
+            .conv-split-view:not(.show-viewer) .conv-viewer-panel { display: none; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <div class="flex min-h-screen">
+        <div id="sidebar-container" class="w-64 flex-shrink-0"></div>
+
+        <div class="flex-1 flex flex-col">
+            <div id="topbar-container"></div>
+
+            <main id="main-content" class="flex-1 p-6 lg:p-8 overflow-auto">
+                <!-- Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Conversations</h1>
+                        <p class="text-gray-500 mt-1">View and manage all customer conversations</p>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative flex-1 min-w-[200px]">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="conv-search" placeholder="Search by customer..."
+                                class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                        </div>
+                        <select id="conv-status-filter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm appearance-none bg-white focus:ring-2 focus:ring-primary outline-none">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                        <select id="conv-channel-filter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm appearance-none bg-white focus:ring-2 focus:ring-primary outline-none">
+                            <option value="">All Channels</option>
+                            <option value="widget">Widget</option>
+                            <option value="whatsapp">WhatsApp</option>
+                            <option value="instagram">Instagram</option>
+                        </select>
+                        <select id="conv-agent-filter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm appearance-none bg-white focus:ring-2 focus:ring-primary outline-none">
+                            <option value="">All Agents</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Split View -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 conv-split-view" id="conv-split-view" style="min-height: 500px;">
+                    <!-- Conversation List -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col conv-list-panel">
+                        <div class="p-4 border-b border-gray-100">
+                            <h2 class="text-sm font-semibold text-gray-900" id="conv-list-title">All Conversations</h2>
+                        </div>
+                        <div class="flex-1 overflow-y-auto divide-y divide-gray-50" id="conv-list" style="max-height: 600px;">
+                            <div class="p-8 text-center text-gray-400">
+                                <i data-lucide="message-square-dashed" class="w-10 h-10 mx-auto mb-3 opacity-50"></i>
+                                <p class="font-medium">No conversations yet</p>
+                                <p class="text-sm mt-1">Conversations will appear here when customers start chatting</p>
+                            </div>
+                        </div>
+                        <div class="p-3 border-t border-gray-100 flex items-center justify-between">
+                            <p class="text-xs text-gray-500" id="conv-pagination-info">0 conversations</p>
+                            <div class="flex gap-1">
+                                <button onclick="prevPage()" class="px-2.5 py-1 border border-gray-300 rounded text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-50" id="btn-prev" disabled>Prev</button>
+                                <button onclick="nextPage()" class="px-2.5 py-1 border border-gray-300 rounded text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-50" id="btn-next" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Viewer -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col conv-viewer-panel">
+                        <!-- Viewer Header -->
+                        <div class="p-4 border-b border-gray-100" id="viewer-header">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <button onclick="backToList()" class="lg:hidden p-1.5 rounded-lg hover:bg-gray-100 text-gray-500" title="Back to list">
+                                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                    </button>
+                                    <div>
+                                        <h2 class="text-sm font-semibold text-gray-900" id="viewer-title">Messages</h2>
+                                        <p class="text-xs text-gray-500 mt-0.5" id="viewer-meta">Select a conversation to view messages</p>
+                                    </div>
+                                </div>
+                                <!-- Action buttons (shown when conversation is selected) -->
+                                <div class="flex items-center gap-2 hidden" id="viewer-actions">
+                                    <button onclick="toggleTakeover()" id="takeover-btn"
+                                        class="text-xs font-medium px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50"
+                                        title="Take over this conversation and respond manually">
+                                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                                        <span id="takeover-btn-text">Take Over</span>
+                                    </button>
+                                    <button onclick="toggleConvStatus()" id="status-btn"
+                                        class="text-xs font-medium px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 border-gray-300 text-gray-600 hover:bg-gray-50">
+                                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                                        <span id="status-btn-text">Close</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Takeover banner -->
+                            <div id="takeover-banner" class="hidden mt-3 p-2.5 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-2 text-sm text-amber-800">
+                                <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                                <span>Human takeover is active. AI responses are paused. You can reply manually below.</span>
+                            </div>
+                        </div>
+
+                        <!-- Messages -->
+                        <div class="flex-1 overflow-y-auto p-4 space-y-3" id="viewer-messages" style="max-height: 450px;">
+                            <div class="flex items-center justify-center h-full text-gray-300">
+                                <div class="text-center">
+                                    <i data-lucide="message-circle" class="w-12 h-12 mx-auto mb-3 opacity-40"></i>
+                                    <p class="text-sm text-gray-400">Select a conversation from the list</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Human Reply Input (shown during takeover) -->
+                        <div id="reply-box" class="hidden border-t border-gray-100 p-3">
+                            <div class="flex gap-2">
+                                <input type="text" id="reply-input"
+                                    class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+                                    placeholder="Type your reply as a human agent..."
+                                    onkeydown="if(event.key==='Enter') sendHumanReply()">
+                                <button onclick="sendHumanReply()"
+                                    class="px-4 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-medium rounded-lg transition flex items-center gap-1.5">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    Send
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/core/toast.js"></script>
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/auth.js"></script>
+    <script src="/assets/js/core/i18n.js"></script>
+    <script src="/assets/js/core/router.js"></script>
+    <script src="/assets/js/pages/conversations.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaveri AI - My Agents</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10B981',
+                        'primary-dark': '#059669',
+                        sidebar: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <div class="flex min-h-screen">
+        <div id="sidebar-container" class="w-64 flex-shrink-0"></div>
+
+        <div class="flex-1 flex flex-col">
+            <div id="topbar-container"></div>
+
+            <main id="main-content" class="flex-1 p-6 lg:p-8 overflow-auto">
+                <!-- Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900" data-i18n="nav.agents">My Agents</h1>
+                        <p class="text-gray-500 mt-1">Manage your AI-powered business assistants</p>
+                    </div>
+                    <a href="/agent-builder.html"
+                        class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-medium px-5 py-2.5 rounded-lg transition">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        <span data-i18n="agent.create">Create New Agent</span>
+                    </a>
+                </div>
+
+                <!-- Search & Filter Bar -->
+                <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                    <div class="flex-1 relative">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+                        <input type="text" id="agent-search" placeholder="Search agents..."
+                            class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                    </div>
+                    <select id="agent-filter-status"
+                        class="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition appearance-none bg-white">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <!-- Agent Grid -->
+                <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <div id="agents-loading" class="col-span-full flex flex-col items-center justify-center py-16 text-gray-400">
+                        <i data-lucide="loader-2" class="w-8 h-8 animate-spin mb-3"></i>
+                        <p data-i18n="common.loading">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="agents-empty" class="hidden flex flex-col items-center justify-center py-20">
+                    <div class="w-24 h-24 rounded-2xl flex items-center justify-center mb-6 relative" style="background: linear-gradient(135deg, #D1FAE5, #A7F3D0); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15)">
+                        <i data-lucide="bot" class="w-12 h-12 text-emerald-600"></i>
+                        <div class="absolute -top-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center" style="box-shadow: var(--shadow-sm)">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">No agents yet</h3>
+                    <p class="text-gray-500 text-center max-w-md mb-2">
+                        Create your first AI agent to start automating customer conversations.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3 text-sm text-gray-400 mb-8">
+                        <span class="flex items-center gap-1.5"><i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp</span>
+                        <span class="text-gray-300">&bull;</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="instagram" class="w-4 h-4"></i> Instagram</span>
+                        <span class="text-gray-300">&bull;</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="globe" class="w-4 h-4"></i> Website Widget</span>
+                    </div>
+                    <a href="/agent-builder.html"
+                        class="inline-flex items-center gap-2 text-white font-semibold px-7 py-3 rounded-xl transition-all duration-300 hover:-translate-y-0.5" style="background: var(--gradient-primary); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3)">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        Create Your First Agent
+                    </a>
+                </div>
+
+                <!-- No Results State -->
+                <div id="agents-no-results" class="hidden flex flex-col items-center justify-center py-16">
+                    <i data-lucide="search-x" class="w-12 h-12 text-gray-300 mb-3"></i>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-1">No agents match your search</h3>
+                    <p class="text-gray-500 text-sm">Try a different search term or filter.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Go Live Modal -->
+    <div id="go-live-modal" class="hidden fixed inset-0 z-50">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeGoLiveModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg animate-fade-in-up" style="box-shadow: var(--shadow-xl)">
+                <div class="p-6 border-b border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--gradient-primary)">
+                                <i data-lucide="rocket" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-gray-900">Agent is Live!</h2>
+                                <p class="text-sm text-gray-500">Embed this code on your website</p>
+                            </div>
+                        </div>
+                        <button onclick="closeGoLiveModal()" class="text-gray-400 hover:text-gray-600">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Embed Code</label>
+                    <div class="relative">
+                        <pre id="embed-code" class="bg-gray-900 text-green-400 text-sm p-4 rounded-lg overflow-x-auto font-mono whitespace-pre-wrap break-all"></pre>
+                        <button onclick="copyEmbedCode()" class="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="copy-btn-text">Copy</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-3">Paste this before the closing <code class="bg-gray-100 px-1 py-0.5 rounded">&lt;/body&gt;</code> tag on your website.</p>
+
+                    <div class="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                            <div class="text-sm text-emerald-800">
+                                <p class="font-medium">Your agent is now active</p>
+                                <p class="text-emerald-600 mt-0.5">Widget channel has been enabled. Configure appearance in <a href="#" id="go-live-settings-link" class="underline font-medium">Integrations</a>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm animate-fade-in-up">
+                <div class="p-6">
+                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="trash-2" class="w-6 h-6 text-red-600"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 text-center mb-2">Delete Agent?</h3>
+                    <p class="text-sm text-gray-500 text-center">This will permanently delete <strong id="delete-agent-name"></strong> and all its knowledge data. This action cannot be undone.</p>
+                </div>
+                <div class="px-6 pb-6 flex gap-3">
+                    <button onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition">Cancel</button>
+                    <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/core/toast.js"></script>
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/auth.js"></script>
+    <script src="/assets/js/core/i18n.js"></script>
+    <script src="/assets/js/core/router.js"></script>
+    <script src="/assets/js/pages/agents.js"></script>
+    <script>
+        lucide.createIcons();
+        i18n.init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg width="200" height="44" viewBox="0 0 200 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon -->
+  <rect x="0" y="2" width="40" height="40" rx="10" fill="url(#logoGradFull)"/>
+  <path d="M22.5 10L13 24h6.5L18 34l10-14h-6.5L22.5 10z" fill="white" stroke="white" stroke-width="0.5" stroke-linejoin="round"/>
+  <circle cx="12.5" cy="16" r="2.5" fill="white" opacity="0.85"/>
+
+  <!-- "Shaveri" text -->
+  <text x="50" y="30" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#111827" letter-spacing="-0.5">Shaveri</text>
+
+  <!-- "AI" badge -->
+  <rect x="148" y="12" width="40" height="24" rx="6" fill="url(#aiBadgeGrad)"/>
+  <text x="168" y="29" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="white" text-anchor="middle">AI</text>
+
+  <defs>
+    <linearGradient id="logoGradFull" x1="0" y1="2" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="aiBadgeGrad" x1="148" y1="12" x2="188" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,527 @@
+/**
+ * widget.css - Chat Widget styles
+ * Designed for use inside a Shadow DOM so styles are fully encapsulated.
+ * This file will be loaded by the widget loader script.
+ */
+
+/* ========================================
+   Widget Container
+   ======================================== */
+:host {
+    --widget-primary: #3B82F6;
+    --widget-primary-hover: #2563EB;
+    --widget-bg: #FFFFFF;
+    --widget-text: #1F2937;
+    --widget-text-secondary: #6B7280;
+    --widget-border: #E5E7EB;
+    --widget-input-bg: #F9FAFB;
+    --widget-bot-bg: #F3F4F6;
+    --widget-user-bg: var(--widget-primary);
+    --widget-user-text: #FFFFFF;
+    --widget-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    --widget-radius: 16px;
+    --widget-font: 'Inter', system-ui, -apple-system, sans-serif;
+
+    all: initial;
+    font-family: var(--widget-font);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--widget-text);
+}
+
+/* ========================================
+   Floating Button
+   ======================================== */
+.widget-launcher {
+    position: fixed;
+    z-index: 99998;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--widget-primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.widget-launcher:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+.widget-launcher:active {
+    transform: scale(0.96);
+}
+
+.widget-launcher svg {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.3s ease;
+}
+
+.widget-launcher.open svg {
+    transform: rotate(90deg);
+}
+
+/* Position variants */
+.widget-launcher.bottom-right {
+    bottom: 20px;
+    right: 20px;
+}
+
+.widget-launcher.bottom-left {
+    bottom: 20px;
+    left: 20px;
+}
+
+/* ========================================
+   Chat Window
+   ======================================== */
+.widget-chat {
+    position: fixed;
+    z-index: 99999;
+    width: 380px;
+    height: 520px;
+    max-height: calc(100vh - 100px);
+    background: var(--widget-bg);
+    border-radius: var(--widget-radius);
+    box-shadow: var(--widget-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.9) translateY(16px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+}
+
+.widget-chat.visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    pointer-events: auto;
+}
+
+.widget-chat.bottom-right {
+    bottom: 88px;
+    right: 20px;
+}
+
+.widget-chat.bottom-left {
+    bottom: 88px;
+    left: 20px;
+}
+
+/* ========================================
+   Chat Header
+   ======================================== */
+.widget-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--widget-primary);
+    color: white;
+    flex-shrink: 0;
+}
+
+.widget-header-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.widget-header-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.widget-header-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.widget-header-title {
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.widget-header-status {
+    font-size: 12px;
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.widget-header-status .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34D399;
+}
+
+.widget-close-btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    transition: background 0.15s;
+}
+
+.widget-close-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* ========================================
+   Chat Messages
+   ======================================== */
+.widget-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+}
+
+.widget-messages::-webkit-scrollbar {
+    width: 4px;
+}
+
+.widget-messages::-webkit-scrollbar-thumb {
+    background: #D1D5DB;
+    border-radius: 2px;
+}
+
+.widget-message {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+    animation: msgFadeIn 0.2s ease-out;
+}
+
+@keyframes msgFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.widget-message.bot {
+    align-self: flex-start;
+}
+
+.widget-message.user {
+    align-self: flex-end;
+}
+
+.widget-message-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+.widget-message.bot .widget-message-bubble {
+    background: var(--widget-bot-bg);
+    color: var(--widget-text);
+    border-bottom-left-radius: 4px;
+}
+
+.widget-message.user .widget-message-bubble {
+    background: var(--widget-user-bg);
+    color: var(--widget-user-text);
+    border-bottom-right-radius: 4px;
+}
+
+.widget-message-time {
+    font-size: 11px;
+    color: var(--widget-text-secondary);
+    margin-top: 4px;
+    padding: 0 4px;
+}
+
+.widget-message.user .widget-message-time {
+    text-align: right;
+}
+
+/* Typing indicator */
+.widget-typing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 16px;
+    background: var(--widget-bot-bg);
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    max-width: 70px;
+}
+
+.widget-typing .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9CA3AF;
+    animation: widgetTyping 1.4s infinite;
+}
+
+.widget-typing .dot:nth-child(2) { animation-delay: 0.2s; }
+.widget-typing .dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes widgetTyping {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* ========================================
+   Chat Input
+   ======================================== */
+.widget-input-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--widget-border);
+    background: var(--widget-bg);
+    flex-shrink: 0;
+}
+
+.widget-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--widget-border);
+    border-radius: 24px;
+    background: var(--widget-input-bg);
+    font-size: 14px;
+    color: var(--widget-text);
+    font-family: var(--widget-font);
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.widget-input:focus {
+    border-color: var(--widget-primary);
+}
+
+.widget-input::placeholder {
+    color: var(--widget-text-secondary);
+}
+
+.widget-send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--widget-primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, transform 0.1s;
+}
+
+.widget-send-btn:hover {
+    background: var(--widget-primary-hover);
+}
+
+.widget-send-btn:active {
+    transform: scale(0.92);
+}
+
+.widget-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.widget-send-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ========================================
+   Branding Footer
+   ======================================== */
+.widget-branding {
+    text-align: center;
+    padding: 6px;
+    font-size: 11px;
+    color: var(--widget-text-secondary);
+    border-top: 1px solid var(--widget-border);
+    background: var(--widget-input-bg);
+    flex-shrink: 0;
+}
+
+.widget-branding a {
+    color: var(--widget-primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* ========================================
+   Welcome Screen (pre-chat)
+   ======================================== */
+.widget-welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    text-align: center;
+}
+
+.widget-welcome-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(59, 130, 246, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.widget-welcome-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.widget-welcome-subtitle {
+    font-size: 14px;
+    color: var(--widget-text-secondary);
+    margin: 0 0 20px;
+}
+
+.widget-start-btn {
+    padding: 10px 24px;
+    background: var(--widget-primary);
+    color: white;
+    border: none;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--widget-font);
+    transition: background 0.15s;
+}
+
+.widget-start-btn:hover {
+    background: var(--widget-primary-hover);
+}
+
+/* ========================================
+   Mobile Responsive
+   ======================================== */
+@media (max-width: 480px) {
+    .widget-chat {
+        width: calc(100vw - 16px);
+        height: calc(100vh - 80px);
+        max-height: none;
+        bottom: 8px !important;
+        right: 8px !important;
+        left: 8px !important;
+        border-radius: 12px;
+    }
+
+    .widget-launcher {
+        width: 52px;
+        height: 52px;
+    }
+
+    .widget-launcher.bottom-right {
+        bottom: 16px;
+        right: 16px;
+    }
+
+    .widget-launcher.bottom-left {
+        bottom: 16px;
+        left: 16px;
+    }
+}
+
+/* ========================================
+   RTL Support
+   ======================================== */
+:host([dir="rtl"]) .widget-header {
+    flex-direction: row-reverse;
+}
+
+:host([dir="rtl"]) .widget-message.bot {
+    align-self: flex-end;
+}
+
+:host([dir="rtl"]) .widget-message.user {
+    align-self: flex-start;
+}
+
+:host([dir="rtl"]) .widget-message.bot .widget-message-bubble {
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 4px;
+}
+
+:host([dir="rtl"]) .widget-message.user .widget-message-bubble {
+    border-bottom-right-radius: 12px;
+    border-bottom-left-radius: 4px;
+}
+
+:host([dir="rtl"]) .widget-message.user .widget-message-time {
+    text-align: left;
+}
+
+:host([dir="rtl"]) .widget-input-area {
+    flex-direction: row-reverse;
+}
+
+:host([dir="rtl"]) .widget-chat.bottom-right {
+    right: auto;
+    left: 20px;
+}
+
+:host([dir="rtl"]) .widget-chat.bottom-left {
+    left: auto;
+    right: 20px;
+}
+
+:host([dir="rtl"]) .widget-launcher.bottom-right {
+    right: auto;
+    left: 20px;
+}
+
+:host([dir="rtl"]) .widget-launcher.bottom-left {
+    left: auto;
+    right: 20px;
+}
+
+/* ========================================
+   Dark Mode Support (optional, host-level toggle)
+   ======================================== */
+:host(.dark) {
+    --widget-bg: #1E293B;
+    --widget-text: #F1F5F9;
+    --widget-text-secondary: #94A3B8;
+    --widget-border: #334155;
+    --widget-input-bg: #0F172A;
+    --widget-bot-bg: #334155;
+    --widget-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}

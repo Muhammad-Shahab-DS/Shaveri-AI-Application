@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ../frontend/public:/var/www/html:ro
+      - ../frontend/assets:/var/www/html/assets:ro
+      - ../frontend/components:/var/www/html/components:ro
+      - /var/shaveri/uploads:/var/www/uploads:ro
+    depends_on:
+      - backend
+    restart: always
+    networks:
+      - shaveri
+
+  backend:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.backend
+    expose:
+      - "8000"
+    env_file:
+      - ../.env
+    volumes:
+      - /var/shaveri/uploads:/var/shaveri/uploads
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - shaveri
+
+  ai_service:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.ai_service
+    expose:
+      - "8001"
+    env_file:
+      - ../.env
+    volumes:
+      - /var/shaveri/uploads:/var/shaveri/uploads
+    restart: always
+    networks:
+      - shaveri
+
+  celery_worker:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.backend
+    env_file:
+      - ../.env
+    volumes:
+      - /var/shaveri/uploads:/var/shaveri/uploads
+    depends_on:
+      - redis
+    restart: always
+    command: celery -A backend.tasks.celery_app worker --loglevel=info --concurrency=4
+    networks:
+      - shaveri
+
+  celery_beat:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.backend
+    env_file:
+      - ../.env
+    depends_on:
+      - redis
+    restart: always
+    command: celery -A backend.tasks.celery_app beat --loglevel=info
+    networks:
+      - shaveri
+
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    restart: always
+    command: redis-server --appendonly yes
+    networks:
+      - shaveri
+
+volumes:
+  redis_data:
+
+networks:
+  shaveri:
+    driver: bridge

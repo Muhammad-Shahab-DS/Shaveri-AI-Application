@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaveri AI - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10B981',
+                        'primary-dark': '#059669',
+                        sidebar: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <!-- Layout -->
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div id="sidebar-container" class="w-64 flex-shrink-0"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <!-- Topbar -->
+            <div id="topbar-container"></div>
+
+            <!-- Page Content -->
+            <main id="main-content" class="flex-1 p-6 lg:p-8 overflow-auto">
+                <!-- Welcome Header -->
+                <div class="mb-8">
+                    <h1 class="text-2xl font-bold text-gray-900" data-i18n="dashboard.welcome">Welcome back!</h1>
+                    <p class="text-gray-500 mt-1" id="dashboard-subtitle">Here's an overview of your business AI.</p>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Active Agents -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-1" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D1FAE5, #A7F3D0)">
+                                <i data-lucide="bot" class="w-6 h-6 text-emerald-600"></i>
+                            </div>
+                            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Active</span>
+                        </div>
+                        <div id="stat-agents-skeleton" class="skeleton"><div class="h-8 w-16 bg-gray-200 rounded skeleton-line"></div></div>
+                        <p class="text-3xl font-bold text-gray-900 hidden" id="stat-agents">0</p>
+                        <p class="text-sm text-gray-500 mt-1" data-i18n="dashboard.active_agents">Active Agents</p>
+                    </div>
+
+                    <!-- Total Conversations -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-2" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #DBEAFE, #BFDBFE)">
+                                <i data-lucide="message-square" class="w-6 h-6 text-blue-600"></i>
+                            </div>
+                            <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Today</span>
+                        </div>
+                        <div id="stat-conversations-skeleton" class="skeleton"><div class="h-8 w-16 bg-gray-200 rounded skeleton-line"></div></div>
+                        <p class="text-3xl font-bold text-gray-900 hidden" id="stat-conversations">0</p>
+                        <p class="text-sm text-gray-500 mt-1" data-i18n="dashboard.total_conversations">Total Conversations</p>
+                    </div>
+
+                    <!-- Current Plan -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-3" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #FEF3C7, #FDE68A)">
+                                <i data-lucide="crown" class="w-6 h-6 text-amber-600"></i>
+                            </div>
+                            <a href="/billing.html" class="text-xs font-medium text-amber-600 hover:underline">Upgrade</a>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-900" id="stat-plan">Free</p>
+                        <p class="text-sm text-gray-500 mt-1">Current Plan</p>
+                    </div>
+
+                    <!-- Channels Connected -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-4" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #EDE9FE, #DDD6FE)">
+                                <i data-lucide="share-2" class="w-6 h-6 text-purple-600"></i>
+                            </div>
+                            <a href="/integrations.html" class="text-xs font-medium text-purple-600 hover:underline">Setup</a>
+                        </div>
+                        <div id="stat-channels-skeleton" class="skeleton"><div class="h-8 w-16 bg-gray-200 rounded skeleton-line"></div></div>
+                        <p class="text-3xl font-bold text-gray-900 hidden" id="stat-channels">0</p>
+                        <p class="text-sm text-gray-500 mt-1" data-i18n="dashboard.channels_connected">Channels Connected</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <a href="/agent-builder.html" class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl p-6 text-white hover:shadow-xl transition-all duration-300 group hover:-translate-y-1" style="box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25)">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300">
+                                <i data-lucide="plus-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-lg" data-i18n="dashboard.create_agent">Create New Agent</h3>
+                                <p class="text-emerald-100 text-sm">Build an AI assistant for your business</p>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="/analytics.html" class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-6 text-white hover:shadow-xl transition-all duration-300 group hover:-translate-y-1" style="box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25)">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300">
+                                <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-lg">View Analytics</h3>
+                                <p class="text-blue-100 text-sm">Track conversations and performance</p>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="/agent-data.html" class="bg-gradient-to-r from-purple-500 to-violet-600 rounded-xl p-6 text-white hover:shadow-xl transition-all duration-300 group hover:-translate-y-1" style="box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25)">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300">
+                                <i data-lucide="database" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-lg">Add Knowledge</h3>
+                                <p class="text-purple-100 text-sm">Train your agents with business data</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Two Column: Recent Conversations + Getting Started -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Recent Conversations -->
+                    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-100" style="box-shadow: var(--shadow-sm)">
+                        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                            <h2 class="text-lg font-semibold text-gray-900" data-i18n="dashboard.recent_conversations">Recent Conversations</h2>
+                            <a href="/analytics.html" class="text-sm text-primary hover:text-primary-dark font-medium transition-colors">View All &rarr;</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="background: rgba(16, 185, 129, 0.04)">
+                                        <th class="px-6 py-3.5">Customer</th>
+                                        <th class="px-6 py-3.5">Channel</th>
+                                        <th class="px-6 py-3.5">Agent</th>
+                                        <th class="px-6 py-3.5">Status</th>
+                                        <th class="px-6 py-3.5">Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-conversations-body" class="divide-y divide-gray-50">
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-16 text-center text-gray-400">
+                                            <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-gray-50 flex items-center justify-center">
+                                                <i data-lucide="message-square-dashed" class="w-7 h-7 text-gray-300"></i>
+                                            </div>
+                                            <p class="font-medium text-gray-500">No conversations yet</p>
+                                            <p class="text-sm mt-1">Create an agent to get started!</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Getting Started Checklist -->
+                    <div class="bg-white rounded-xl border border-gray-100" style="box-shadow: var(--shadow-sm)">
+                        <div class="p-6 border-b border-gray-100">
+                            <h2 class="text-lg font-semibold text-gray-900" data-i18n="dashboard.getting_started">Getting Started</h2>
+                            <p class="text-sm text-gray-500 mt-1">Complete these steps to set up your AI</p>
+                        </div>
+                        <div class="p-6 space-y-4" id="checklist-container">
+                            <!-- Step 1 -->
+                            <a href="/settings.html" class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition block" id="check-profile">
+                                <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i data-lucide="check" class="w-3 h-3 text-white hidden"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Complete your profile</p>
+                                    <p class="text-xs text-gray-500">Add your business details</p>
+                                </div>
+                            </a>
+
+                            <!-- Step 2 -->
+                            <a href="/agent-builder.html" class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition block" id="check-agent">
+                                <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i data-lucide="check" class="w-3 h-3 text-white hidden"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Create your first agent</p>
+                                    <p class="text-xs text-gray-500">Set up an AI assistant</p>
+                                </div>
+                            </a>
+
+                            <!-- Step 3 -->
+                            <a href="/agent-data.html" class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition block" id="check-knowledge">
+                                <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i data-lucide="check" class="w-3 h-3 text-white hidden"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Add knowledge data</p>
+                                    <p class="text-xs text-gray-500">Train your agent with business info</p>
+                                </div>
+                            </a>
+
+                            <!-- Step 4 -->
+                            <a href="/integrations.html" class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition block" id="check-channel">
+                                <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i data-lucide="check" class="w-3 h-3 text-white hidden"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Connect a channel</p>
+                                    <p class="text-xs text-gray-500">Deploy via WhatsApp, Instagram, or widget</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/core/toast.js"></script>
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/auth.js"></script>
+    <script src="/assets/js/core/i18n.js"></script>
+    <script src="/assets/js/core/router.js"></script>
+    <script src="/assets/js/pages/dashboard.js"></script>
+
+    <script>
+        lucide.createIcons();
+        i18n.init();
+    </script>
+</body>
+</html>

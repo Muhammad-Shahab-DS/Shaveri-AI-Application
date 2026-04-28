@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaveri AI - Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10B981',
+                        'primary-dark': '#059669',
+                        sidebar: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <div class="flex min-h-screen">
+        <div id="sidebar-container" class="w-64 flex-shrink-0"></div>
+
+        <div class="flex-1 flex flex-col">
+            <div id="topbar-container"></div>
+
+            <main id="main-content" class="flex-1 p-6 lg:p-8 overflow-auto">
+                <!-- Header + Date Range Filter -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900" data-i18n="nav.analytics">Analytics</h1>
+                        <p class="text-gray-500 mt-1">Understand how your AI agents are performing</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex bg-white border border-gray-200 rounded-xl overflow-hidden" style="box-shadow: var(--shadow-xs)">
+                            <button onclick="setDateRange('7d')" class="date-range-btn px-4 py-2 text-sm font-medium bg-primary text-white transition-all" data-range="7d">7 Days</button>
+                            <button onclick="setDateRange('30d')" class="date-range-btn px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all" data-range="30d">30 Days</button>
+                            <button onclick="setDateRange('90d')" class="date-range-btn px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all" data-range="90d">90 Days</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="date-from" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                            <span class="text-gray-400 text-sm">to</span>
+                            <input type="date" id="date-to" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overview Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-1" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #DBEAFE, #BFDBFE)">
+                                <i data-lucide="message-square" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <span class="text-xs text-emerald-600 font-medium flex items-center gap-1" id="conv-change">
+                                <i data-lucide="trending-up" class="w-3 h-3"></i> +0%
+                            </span>
+                        </div>
+                        <div class="analytics-skeleton skeleton"><div class="h-7 w-14 bg-gray-200 rounded skeleton-line"></div></div>
+                        <p class="text-2xl font-bold text-gray-900 hidden" id="analytics-total-conv">0</p>
+                        <p class="text-sm text-gray-500 mt-1">Total Conversations</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-2" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #D1FAE5, #A7F3D0)">
+                                <i data-lucide="messages-square" class="w-5 h-5 text-emerald-600"></i>
+                            </div>
+                            <span class="text-xs text-emerald-600 font-medium flex items-center gap-1" id="msg-change">
+                                <i data-lucide="trending-up" class="w-3 h-3"></i> +0%
+                            </span>
+                        </div>
+                        <div class="analytics-skeleton skeleton"><div class="h-7 w-14 bg-gray-200 rounded skeleton-line"></div></div>
+                        <p class="text-2xl font-bold text-gray-900 hidden" id="analytics-total-msg">0</p>
+                        <p class="text-sm text-gray-500 mt-1">Total Messages</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-3" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #FEF3C7, #FDE68A)">
+                                <i data-lucide="clock" class="w-5 h-5 text-amber-600"></i>
+                            </div>
+                        </div>
+                        <div class="analytics-skeleton skeleton"><div class="h-7 w-14 bg-gray-200 rounded skeleton-line"></div></div>
+                        <p class="text-2xl font-bold text-gray-900 hidden" id="analytics-avg-response">0s</p>
+                        <p class="text-sm text-gray-500 mt-1">Avg Response Time</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 card-lift animate-fade-in-up stagger-4" style="box-shadow: var(--shadow-sm)">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #EDE9FE, #DDD6FE)">
+                                <i data-lucide="coins" class="w-5 h-5 text-purple-600"></i>
+                            </div>
+                        </div>
+                        <div class="analytics-skeleton skeleton"><div class="h-7 w-14 bg-gray-200 rounded skeleton-line"></div></div>
+                        <p class="text-2xl font-bold text-gray-900 hidden" id="analytics-credits-used">0</p>
+                        <p class="text-sm text-gray-500 mt-1">Credits Used</p>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Conversations Over Time -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6" style="box-shadow: var(--shadow-sm)">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-4">Conversations Over Time</h3>
+                        <div class="h-64">
+                            <canvas id="chart-conversations"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Channel Distribution -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6" style="box-shadow: var(--shadow-sm)">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-4">Channel Distribution</h3>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="chart-channels"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- More Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Messages per Agent -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6" style="box-shadow: var(--shadow-sm)">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-4">Messages per Agent</h3>
+                        <div class="h-64">
+                            <canvas id="chart-agents"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Credit Usage Over Time -->
+                    <div class="bg-white rounded-xl border border-gray-100 p-6" style="box-shadow: var(--shadow-sm)">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-4">Credit Usage</h3>
+                        <div class="h-64">
+                            <canvas id="chart-credits"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conversation Explorer -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <h2 class="text-lg font-semibold text-gray-900">Conversation Explorer</h2>
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" id="conv-search" placeholder="Search conversations..."
+                                    class="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none w-64">
+                            </div>
+                            <select id="conv-channel-filter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm appearance-none bg-white focus:ring-2 focus:ring-primary outline-none">
+                                <option value="">All Channels</option>
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="widget">Widget</option>
+                            </select>
+                            <button onclick="exportConversations()" class="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span data-i18n="common.export">Export</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th class="px-6 py-3">Customer</th>
+                                    <th class="px-6 py-3">Agent</th>
+                                    <th class="px-6 py-3">Channel</th>
+                                    <th class="px-6 py-3">Messages</th>
+                                    <th class="px-6 py-3">Credits Used</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3">Started</th>
+                                    <th class="px-6 py-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="conv-table-body" class="divide-y divide-gray-50">
+                                <tr>
+                                    <td colspan="8" class="px-6 py-12 text-center text-gray-400">
+                                        <i data-lucide="message-square-dashed" class="w-8 h-8 mx-auto mb-2"></i>
+                                        <p>No conversations found for the selected period</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination -->
+                    <div class="p-4 border-t border-gray-100 flex items-center justify-between">
+                        <p class="text-sm text-gray-500" id="conv-pagination-info">Showing 0 results</p>
+                        <div class="flex gap-1">
+                            <button onclick="prevPage()" class="px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50" id="btn-prev" disabled>Previous</button>
+                            <button onclick="nextPage()" class="px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50" id="btn-next" disabled>Next</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Conversation Detail Modal -->
+            <div id="conversation-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeConversationModal()">
+                <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col">
+                    <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-gray-900" id="modal-conv-title">Conversation</h3>
+                            <p class="text-xs text-gray-500" id="modal-conv-meta"></p>
+                        </div>
+                        <button onclick="closeConversationModal()" class="text-gray-400 hover:text-gray-600">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-4 space-y-3" id="modal-conv-messages">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/core/toast.js"></script>
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/auth.js"></script>
+    <script src="/assets/js/core/i18n.js"></script>
+    <script src="/assets/js/core/router.js"></script>
+
+    <script>
+        let currentDateRange = '7d';
+        let currentPage = 1;
+        let conversationsChart, channelsChart, agentsChart, creditsChart;
+
+        function setDateRange(range) {
+            currentDateRange = range;
+            document.querySelectorAll('.date-range-btn').forEach(btn => {
+                if (btn.dataset.range === range) {
+                    btn.classList.add('bg-primary', 'text-white');
+                    btn.classList.remove('text-gray-600');
+                } else {
+                    btn.classList.remove('bg-primary', 'text-white');
+                    btn.classList.add('text-gray-600');
+                }
+            });
+            loadAnalytics();
+        }
+
+        // Initialize charts with placeholder data
+        function initCharts() {
+            const chartDefaults = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+            };
+
+            // Conversations chart
+            conversationsChart = new Chart(document.getElementById('chart-conversations'), {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Conversations',
+                        data: [0, 0, 0, 0, 0, 0, 0],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#10B981',
+                    }]
+                },
+                options: { ...chartDefaults, scales: { y: { beginAtZero: true } } },
+            });
+
+            // Channel distribution chart
+            channelsChart = new Chart(document.getElementById('chart-channels'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['WhatsApp', 'Instagram', 'Widget'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#25D366', '#E1306C', '#10B981'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 20, font: { size: 12 } } },
+                    },
+                    cutout: '65%',
+                },
+            });
+
+            // Agent messages chart
+            agentsChart = new Chart(document.getElementById('chart-agents'), {
+                type: 'bar',
+                data: {
+                    labels: ['No agents yet'],
+                    datasets: [{
+                        label: 'Messages',
+                        data: [0],
+                        backgroundColor: '#10B981',
+                        borderRadius: 6,
+                        barThickness: 32,
+                    }]
+                },
+                options: { ...chartDefaults, scales: { y: { beginAtZero: true } } },
+            });
+
+            // Credits usage chart
+            creditsChart = new Chart(document.getElementById('chart-credits'), {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Credits',
+                        data: [0, 0, 0, 0, 0, 0, 0],
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#8B5CF6',
+                    }]
+                },
+                options: { ...chartDefaults, scales: { y: { beginAtZero: true } } },
+            });
+        }
+
+        async function loadAnalytics() {
+            // Calculate start date from range
+            const days = parseInt(currentDateRange) || 7;
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - days);
+            const startStr = startDate.toISOString().split('T')[0];
+
+            const result = await apiRequest(`/analytics/overview?start=${startStr}`);
+            if (result && result.data) {
+                const d = result.data;
+                // Remove skeletons and show stat values
+                document.querySelectorAll('.analytics-skeleton').forEach(s => s.remove());
+                ['analytics-total-conv','analytics-total-msg','analytics-avg-response','analytics-credits-used'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.remove('hidden');
+                });
+                document.getElementById('analytics-total-conv').textContent = d.total_conversations || 0;
+                document.getElementById('analytics-total-msg').textContent = d.total_messages || 0;
+                document.getElementById('analytics-avg-response').textContent = (d.avg_response_time || 0) + 's';
+                document.getElementById('analytics-credits-used').textContent = d.credits_used || 0;
+
+                // Update charts if data available
+                if (d.conversations_over_time) {
+                    conversationsChart.data.labels = d.conversations_over_time.labels;
+                    conversationsChart.data.datasets[0].data = d.conversations_over_time.values;
+                    conversationsChart.update();
+                }
+                if (d.channel_distribution) {
+                    channelsChart.data.datasets[0].data = [
+                        d.channel_distribution.whatsapp || 0,
+                        d.channel_distribution.instagram || 0,
+                        d.channel_distribution.widget || 0,
+                    ];
+                    channelsChart.update();
+                }
+                if (d.agent_messages) {
+                    agentsChart.data.labels = d.agent_messages.map(a => a.name);
+                    agentsChart.data.datasets[0].data = d.agent_messages.map(a => a.count);
+                    agentsChart.update();
+                }
+                if (d.credits_over_time) {
+                    creditsChart.data.labels = d.credits_over_time.labels;
+                    creditsChart.data.datasets[0].data = d.credits_over_time.values;
+                    creditsChart.update();
+                }
+            }
+
+            loadConversations();
+        }
+
+        async function loadConversations() {
+            const search = document.getElementById('conv-search').value;
+            const channel = document.getElementById('conv-channel-filter').value;
+            let endpoint = `/analytics/conversations?page=${currentPage}`;
+            if (search) endpoint += `&search=${encodeURIComponent(search)}`;
+            if (channel) endpoint += `&channel=${channel}`;
+
+            const result = await apiRequest(endpoint);
+            const tbody = document.getElementById('conv-table-body');
+
+            if (!result || !result.data || result.data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center text-gray-400">
+                            <i data-lucide="message-square-dashed" class="w-8 h-8 mx-auto mb-2"></i>
+                            <p>No conversations found</p>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('conv-pagination-info').textContent = 'Showing 0 results';
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = result.data.map(conv => {
+                const channelColors = { whatsapp: 'green', instagram: 'pink', widget: 'emerald' };
+                const color = channelColors[conv.channel] || 'gray';
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 text-sm">
+                            <div class="font-medium text-gray-900">${conv.customer_name || conv.customer_id || 'Unknown'}</div>
+                            <div class="text-gray-400 text-xs">${conv.customer_phone || ''}</div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${conv.agent_name || '-'}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1 text-xs font-medium text-${color}-600 bg-${color}-50 px-2 py-0.5 rounded-full">
+                                ${conv.channel}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${conv.total_messages || 0}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${conv.total_credits_used || 0}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1 text-xs font-medium ${conv.status === 'active' ? 'text-emerald-600 bg-emerald-50' : 'text-gray-500 bg-gray-100'} px-2 py-0.5 rounded-full">
+                                ${conv.status || 'closed'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">${conv.started_at ? new Date(conv.started_at).toLocaleString() : '-'}</td>
+                        <td class="px-6 py-4">
+                            <button onclick="viewConversation('${conv._id}')" class="text-primary hover:text-primary-dark text-sm flex items-center gap-1">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const total = result.pagination?.total || result.data.length;
+            document.getElementById('conv-pagination-info').textContent = `Showing ${result.data.length} of ${total} results`;
+            document.getElementById('btn-prev').disabled = currentPage <= 1;
+            document.getElementById('btn-next').disabled = !result.pagination?.has_next;
+
+            lucide.createIcons();
+        }
+
+        function prevPage() { if (currentPage > 1) { currentPage--; loadConversations(); } }
+        function nextPage() { currentPage++; loadConversations(); }
+
+        async function viewConversation(convId) {
+            const result = await apiRequest(`/analytics/conversations/${convId}`);
+            if (!result || !result.data) {
+                showToast('Failed to load conversation', 'error');
+                return;
+            }
+            const conv = result.data;
+            document.getElementById('modal-conv-title').textContent =
+                (conv.customer_name || conv.customer_id || 'Unknown') + ' - ' + (conv.channel || 'widget');
+            document.getElementById('modal-conv-meta').textContent =
+                (conv.total_messages || 0) + ' messages | ' + (conv.total_credits_used || 0) + ' credits | ' + (conv.started_at ? new Date(conv.started_at).toLocaleString() : '');
+
+            const container = document.getElementById('modal-conv-messages');
+            const messages = conv.messages || [];
+            if (messages.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-400 py-8">No messages in this conversation</p>';
+            } else {
+                container.innerHTML = messages.map(m => {
+                    const isUser = m.role === 'user';
+                    return `<div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+                        <div class="${isUser ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-800'} text-sm px-4 py-2 rounded-2xl ${isUser ? 'rounded-br-sm' : 'rounded-bl-sm'} max-w-[80%]">
+                            ${m.content}
+                            <div class="text-xs ${isUser ? 'text-white/70' : 'text-gray-400'} mt-1">${m.timestamp ? new Date(m.timestamp).toLocaleTimeString() : ''}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            document.getElementById('conversation-modal').classList.remove('hidden');
+            lucide.createIcons();
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function closeConversationModal() {
+            document.getElementById('conversation-modal').classList.add('hidden');
+        }
+
+        function exportConversations() {
+            showToast('Export started...', 'info');
+            const days = parseInt(currentDateRange) || 7;
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - days);
+            const startStr = startDate.toISOString().split('T')[0];
+            window.open(`${API_BASE}/analytics/export?format=csv&start=${startStr}`, '_blank');
+        }
+
+        // Search debounce
+        let searchTimeout;
+        document.getElementById('conv-search')?.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => { currentPage = 1; loadConversations(); }, 500);
+        });
+        document.getElementById('conv-channel-filter')?.addEventListener('change', () => {
+            currentPage = 1;
+            loadConversations();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            loadAnalytics();
+        });
+
+        lucide.createIcons();
+        i18n.init();
+    </script>
+</body>
+</html>
